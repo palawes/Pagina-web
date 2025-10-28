@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /qrs/{allPaths=**} {
+      allow read: if request.auth != null;
+  allow write: if request.auth != null && (get(/databases/$(default)/documents/users/$(request.auth.uid)).data.role in ['admin','teacher']);
+    }
+
+    // default deny
+    match /{allPaths=**} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}
